@@ -1,5 +1,5 @@
 locals {
-  name = "pet-adoption-team-2"
+  name = "steven"
 
 }
 
@@ -193,7 +193,7 @@ resource "tls_private_key" "key" {
 //creating private key
 resource "local_file" "key" {
   content         = tls_private_key.key.private_key_pem
-  filename        = "team2-key.pem"
+  filename        = "steven-key.pem"
   file_permission = "600"
   //depends_on      = [null_resource.pre_scan]
 }
@@ -456,7 +456,7 @@ resource "aws_security_group" "rds-sg" {
 }
 
 //create baston host 
-resource "aws_instance" "team_2_bastion_host" {
+resource "aws_instance" "steven_bastion_host" {
   ami                         = var.redhat_ami
   instance_type               = var.instance_type
   associate_public_ip_address = true
@@ -479,7 +479,7 @@ resource "aws_instance" "team_2_bastion_host" {
 
 
 #creating sonarqube_server
-resource "aws_instance" "team_2_sonarqube" {
+resource "aws_instance" "steven_sonarqube" {
   ami                         = var.ubuntu_ami
   instance_type               = var.instance_type
   key_name                    = aws_key_pair.key.key_name
@@ -496,7 +496,7 @@ resource "aws_instance" "team_2_sonarqube" {
 }
 
 # Creating Ansible server
-resource "aws_instance" "team2-ansible" {
+resource "aws_instance" "steven-ansible" {
   ami                         = var.redhat_ami
   instance_type               = var.instance_type
   associate_public_ip_address = true
@@ -547,7 +547,7 @@ resource "aws_instance" "stage_Docker" {
 }
 
 # Creating Jenkins server
-resource "aws_instance" "team_2_jenkins_server" {
+resource "aws_instance" "steven_jenkins_server" {
   ami                         = var.redhat_ami
   instance_type               = var.instance_type
   associate_public_ip_address = true
@@ -564,7 +564,7 @@ resource "aws_instance" "team_2_jenkins_server" {
 }
 
 # Creating Nexus server
-resource "aws_instance" "team2-nexus-server" {
+resource "aws_instance" "steven-nexus-server" {
   ami                         = var.redhat_ami
   instance_type               = var.instance_type
   associate_public_ip_address = true
@@ -598,7 +598,7 @@ resource "aws_secretsmanager_secret_version" "dbase-secret" {
 
 //creating subnet group 
 resource "aws_db_subnet_group" "database" {
-  name       = "team2-db"
+  name       = "steven-db"
   subnet_ids = [aws_subnet.pri_sub1.id, aws_subnet.pri_sub2.id]
 
   tags = {
@@ -607,7 +607,7 @@ resource "aws_db_subnet_group" "database" {
 }
 
 //creating RDS database 
-resource "aws_db_instance" "team2-db" {
+resource "aws_db_instance" "steven-db" {
   identifier             = var.db-identifier
   db_subnet_group_name   = aws_db_subnet_group.database.name
   vpc_security_group_ids = [aws_security_group.rds-sg.id]
@@ -625,8 +625,8 @@ resource "aws_db_instance" "team2-db" {
 }
 
 //Creating AMI 
-resource "aws_ami_from_instance" "team2_ami" {
-  name                    = "team2-ami"
+resource "aws_ami_from_instance" "steven_ami" {
+  name                    = "steven-ami"
   source_instance_id      = aws_instance.prod_Docker.id
   snapshot_without_reboot = true
   depends_on              = [aws_instance.prod_Docker, time_sleep.ami-sleep]
@@ -639,9 +639,9 @@ resource "time_sleep" "ami-sleep" {
 }
 
 //creating launch template 
-resource "aws_launch_template" "team2_lunch_config" {
-  name          = "team2-config"
-  image_id      = aws_ami_from_instance.team2_ami.id
+resource "aws_launch_template" "steven_lunch_config" {
+  name          = "steven-config"
+  image_id      = aws_ami_from_instance.steven_ami.id
   instance_type = var.instance_type
   key_name      = aws_key_pair.key.id
 
@@ -654,7 +654,7 @@ resource "aws_launch_template" "team2_lunch_config" {
 
 
 //Creating Auto scaling group 
-# resource "aws_autoscaling_group" "team2-asg_group" {
+# resource "aws_autoscaling_group" "steven-asg_group" {
 #   name                      = "${local.name}- asg"
 #   max_size                  = 5
 #   min_size                  = 1
@@ -663,11 +663,11 @@ resource "aws_launch_template" "team2_lunch_config" {
 #   desired_capacity          = 2
 #   force_delete              = true
 #   launch_template {
-#     id      = aws_launch_template.team2_lunch_config.id
+#     id      = aws_launch_template.steven_lunch_config.id
 #     version = "$Latest"
 #   }
 #   vpc_zone_identifier = [aws_subnet.pub_sub1.id, aws_subnet.pub_sub2.id]
-#   target_group_arns   = [aws_lb_target_group.team2-tg.arn]
+#   target_group_arns   = [aws_lb_target_group.steven-tg.arn]
 #   tag {
 #     key                 = "name"
 #     value               = "ASG"
@@ -678,7 +678,7 @@ resource "aws_launch_template" "team2_lunch_config" {
 
 # # creating autoscaling policy
 # resource "aws_autoscaling_policy" "autoscaling_grp-policy" {
-#   autoscaling_group_name = aws_autoscaling_group.team2-asg_group.name
+#   autoscaling_group_name = aws_autoscaling_group.steven-asg_group.name
 #   name                   = "$(local.name)-asg-policy"
 #   adjustment_type        = "ChangeInCapacity"
 #   policy_type            = "TargetTrackingScaling"
@@ -700,7 +700,7 @@ resource "aws_elb" "jenkins-elb" {
     instance_protocol  = "http"
     lb_port            = 443
     lb_protocol        = "https"
-    ssl_certificate_id = aws_acm_certificate.team2-cert.arn
+    ssl_certificate_id = aws_acm_certificate.steven-cert.arn
   }
 
   health_check {
@@ -711,7 +711,7 @@ resource "aws_elb" "jenkins-elb" {
     interval            = 30
   }
 
-  instances                   = [aws_instance.team_2_jenkins_server.id]
+  instances                   = [aws_instance.steven_jenkins_server.id]
   cross_zone_load_balancing   = true
   idle_timeout                = 400
   connection_draining         = true
@@ -719,13 +719,13 @@ resource "aws_elb" "jenkins-elb" {
 
 
   tags = {
-    Name = "team2-jenkins-elb"
+    Name = "steven-jenkins-elb"
   }
 }
 
 #creating nexus elb
 resource "aws_elb" "nexus-elb" {
-  name            = "team2-nexus-elb"
+  name            = "steven-nexus-elb"
   security_groups = [aws_security_group.nexus-sg.id]
   subnets         = [aws_subnet.pub_sub1.id, aws_subnet.pub_sub2.id]
 
@@ -734,7 +734,7 @@ resource "aws_elb" "nexus-elb" {
     instance_protocol  = "http"
     lb_port            = 443
     lb_protocol        = "https"
-    ssl_certificate_id = aws_acm_certificate.team2-cert.arn
+    ssl_certificate_id = aws_acm_certificate.steven-cert.arn
   }
 
   health_check {
@@ -745,14 +745,14 @@ resource "aws_elb" "nexus-elb" {
     interval            = 30
   }
 
-  instances                   = [aws_instance.team2-nexus-server.id]
+  instances                   = [aws_instance.steven-nexus-server.id]
   cross_zone_load_balancing   = true
   idle_timeout                = 400
   connection_draining         = true
   connection_draining_timeout = 400
 
   tags = {
-    Name = "team2-nexus-elb"
+    Name = "steven-nexus-elb"
   }
 }
 
@@ -767,7 +767,7 @@ resource "aws_elb" "stage-elb" {
     instance_protocol  = "http"
     lb_port            = 443
     lb_protocol        = "https"
-    ssl_certificate_id = aws_acm_certificate.team2-cert.arn
+    ssl_certificate_id = aws_acm_certificate.steven-cert.arn
   }
 
   health_check {
@@ -785,7 +785,7 @@ resource "aws_elb" "stage-elb" {
   connection_draining_timeout = 400
 
   tags = {
-    Name = "team-2stage-elb"
+    Name = "steven-2stage-elb"
   }
 }
 
@@ -800,7 +800,7 @@ resource "aws_elb" "sonar-elb" {
     instance_protocol  = "http"
     lb_port            = 443
     lb_protocol        = "https"
-    ssl_certificate_id = aws_acm_certificate.team2-cert.arn
+    ssl_certificate_id = aws_acm_certificate.steven-cert.arn
 
   }
 
@@ -812,7 +812,7 @@ resource "aws_elb" "sonar-elb" {
     interval            = 30
   }
 
-  instances                   = [aws_instance.team_2_sonarqube.id]
+  instances                   = [aws_instance.steven_sonarqube.id]
   cross_zone_load_balancing   = true
   idle_timeout                = 400
   connection_draining         = true
@@ -820,13 +820,13 @@ resource "aws_elb" "sonar-elb" {
 
 
   tags = {
-    Name = "team2-sonar-elb"
+    Name = "steven-sonar-elb"
   }
 }
 
 # creating target group
-resource "aws_lb_target_group" "team2-tg" {
-  name     = "team2-TG"
+resource "aws_lb_target_group" "steven-tg" {
+  name     = "steven-TG"
   port     = var.dockerport
   protocol = "HTTP"
   vpc_id   = aws_vpc.vpc.id
@@ -839,22 +839,22 @@ resource "aws_lb_target_group" "team2-tg" {
 }
 
 # creating target group attachment
-resource "aws_lb_target_group_attachment" "team2-attach" {
-  target_group_arn = aws_lb_target_group.team2-tg.arn
+resource "aws_lb_target_group_attachment" "steven-attach" {
+  target_group_arn = aws_lb_target_group.steven-tg.arn
   target_id        = aws_instance.stage_Docker.id
   port             = var.dockerport
 }
 
 # creating target group attachment
-resource "aws_lb_target_group_attachment" "team2-attach2" {
-  target_group_arn = aws_lb_target_group.team2-tg.arn
+resource "aws_lb_target_group_attachment" "steven-attach2" {
+  target_group_arn = aws_lb_target_group.steven-tg.arn
   target_id        = aws_instance.prod_Docker.id
   port             = var.dockerport
 }
 
 # creating docker application load balancer
-resource "aws_lb" "team2-prod-elb" {
-  name                       = "team2-docker-LB"
+resource "aws_lb" "steven-prod-elb" {
+  name                       = "steven-docker-LB"
   internal                   = false
   load_balancer_type         = "application"
   security_groups            = [aws_security_group.docker-sg.id]
@@ -868,25 +868,25 @@ resource "aws_lb" "team2-prod-elb" {
 
 # creating docker load balancer http listener
 resource "aws_lb_listener" "prod-docker-http-listener" {
-  load_balancer_arn = aws_lb.team2-prod-elb.arn
+  load_balancer_arn = aws_lb.steven-prod-elb.arn
   port              = var.httpport
   protocol          = "HTTP"
   default_action {
     type             = "forward"
-    target_group_arn = aws_lb_target_group.team2-tg.arn
+    target_group_arn = aws_lb_target_group.steven-tg.arn
   }
 }
 
 # creating docker load balancer https listener
 resource "aws_lb_listener" "prod-docker-https-listener" {
-  load_balancer_arn = aws_lb.team2-prod-elb.arn
+  load_balancer_arn = aws_lb.steven-prod-elb.arn
   port              = var.httpsport
   protocol          = "HTTPS"
   ssl_policy        = "ELBSecurityPolicy-2016-08"
-  certificate_arn   = aws_acm_certificate.team2-cert.arn
+  certificate_arn   = aws_acm_certificate.steven-cert.arn
   default_action {
     type             = "forward"
-    target_group_arn = aws_lb_target_group.team2-tg.arn
+    target_group_arn = aws_lb_target_group.steven-tg.arn
   }
 }
 
@@ -921,7 +921,7 @@ resource "aws_lb_listener" "prod-docker-https-listener" {
 #   port              = var.httpsport
 #   protocol          = "HTTPS"
 #   ssl_policy        = "ELBSecurityPolicy-2016-08"
-#   certificate_arn   = aws_acm_certificate.team2-cert.arn
+#   certificate_arn   = aws_acm_certificate.steven-cert.arn
 #   default_action {
 #     type             = "forward"
 #     target_group_arn = aws_lb_target_group.TG.arn
@@ -930,7 +930,7 @@ resource "aws_lb_listener" "prod-docker-https-listener" {
 
 
 #creating ssl certificate
-resource "aws_acm_certificate" "team2-cert" {
+resource "aws_acm_certificate" "steven-cert" {
   domain_name               = var.domain
   subject_alternative_names = ["*.${var.domain}"]
   validation_method         = "DNS"
@@ -941,7 +941,7 @@ resource "aws_acm_certificate" "team2-cert" {
 #creating route53 record
 resource "aws_route53_record" "validate-record" {
   for_each = {
-    for dvo in aws_acm_certificate.team2-cert.domain_validation_options : dvo.domain_name => {
+    for dvo in aws_acm_certificate.steven-cert.domain_validation_options : dvo.domain_name => {
       name   = dvo.resource_record_name
       record = dvo.resource_record_value
       type   = dvo.resource_record_type
@@ -953,22 +953,22 @@ resource "aws_route53_record" "validate-record" {
   records         = [each.value.record]
   ttl             = 60
   type            = each.value.type
-  zone_id         = data.aws_route53_zone.team2-space.zone_id
+  zone_id         = data.aws_route53_zone.steven-space.zone_id
 }
 resource "aws_acm_certificate_validation" "cert-validation" {
-  certificate_arn         = aws_acm_certificate.team2-cert.arn
+  certificate_arn         = aws_acm_certificate.steven-cert.arn
   validation_record_fqdns = [for record in aws_route53_record.validate-record : record.fqdn]
 }
 
 #creating route53 hosted zone
-data "aws_route53_zone" "team2-space" {
+data "aws_route53_zone" "steven-space" {
   name         = var.domain
   private_zone = false
 }
 
 #creating A jenkins record
 resource "aws_route53_record" "jenkins-record" {
-  zone_id = data.aws_route53_zone.team2-space.zone_id
+  zone_id = data.aws_route53_zone.steven-space.zone_id
   name    = var.jenkins-domain
   type    = "A"
   alias {
@@ -979,7 +979,7 @@ resource "aws_route53_record" "jenkins-record" {
 }
 #creating A sonar record
 resource "aws_route53_record" "sonar-record" {
-  zone_id = data.aws_route53_zone.team2-space.zone_id
+  zone_id = data.aws_route53_zone.steven-space.zone_id
   name    = var.sonar-domain
   type    = "A"
   alias {
@@ -990,7 +990,7 @@ resource "aws_route53_record" "sonar-record" {
 }
 #creating A nexus record
 resource "aws_route53_record" "nexus-record" {
-  zone_id = data.aws_route53_zone.team2-space.zone_id
+  zone_id = data.aws_route53_zone.steven-space.zone_id
   name    = var.nexus-domain
   type    = "A"
   alias {
@@ -1003,7 +1003,7 @@ resource "aws_route53_record" "nexus-record" {
 
 #creating A stage record
 resource "aws_route53_record" "stage-record" {
-  zone_id = data.aws_route53_zone.team2-space.zone_id
+  zone_id = data.aws_route53_zone.steven-space.zone_id
   name    = var.stage-domain
   type    = "A"
   alias {
@@ -1015,38 +1015,28 @@ resource "aws_route53_record" "stage-record" {
 
 #creating A docker record
 resource "aws_route53_record" "prod-subdocker-record" {
-  zone_id = data.aws_route53_zone.team2-space.zone_id
-  name    = var.docker-domain #create the same A record for team2-space.sace
+  zone_id = data.aws_route53_zone.steven-space.zone_id
+  name    = var.docker-domain #create the same A record for steven-space.sace
   type    = "A"
   alias {
-    name                   = aws_lb.team2-prod-elb.dns_name
-    zone_id                = aws_lb.team2-prod-elb.zone_id
+    name                   = aws_lb.steven-prod-elb.dns_name
+    zone_id                = aws_lb.steven-prod-elb.zone_id
     evaluate_target_health = true
   }
 }
 
 #creating A docker record
 resource "aws_route53_record" "prod-docker-record" {
-  zone_id = data.aws_route53_zone.team2-space.zone_id
+  zone_id = data.aws_route53_zone.steven-space.zone_id
   name    = var.domain
   type    = "A"
   alias {
-    name                   = aws_lb.team2-prod-elb.dns_name
-    zone_id                = aws_lb.team2-prod-elb.zone_id
+    name                   = aws_lb.steven-prod-elb.dns_name
+    zone_id                = aws_lb.steven-prod-elb.zone_id
     evaluate_target_health = true
   }
 }
 
-
-# #creating ACM certificate
-# resource "aws_acm_certificate" "acm_cert" {
-#   domain_name       = "team2-space.space"
-#   validation_method = "DNS"
-
-#   tags = {
-#     Name = "${local.name}-acm-cert"
-#   }
-# }
 
 # output "certificate_arn" {
 #   value = aws_acm_certificate.acm_cert.arn
